@@ -20,19 +20,19 @@ dotnet run --project NeuroHealthDesktop.csproj
 
 También podés abrir `NeuroHealthDesktop.slnx` en una versión de Visual Studio compatible con .NET 10.
 
-## Cómo se usa
+## Probá con la segunda fila
 
-Para empezar, te recomiendo probar con **Ejemplo B**, la segunda fila de la lista de espera. Seleccionala y hacé clic en **Evaluar**. Vas a ver que B pasa a la tabla de admitidos y A sigue en espera. Si abrís **Estadísticas** en ese momento, vas a encontrar dos casos admitidos y uno en espera.
+Elegí **Ejemplo B** en la lista de espera y hacé clic en **Evaluar**. B pasa a admitidos y A sigue en espera. Si abrís **Estadísticas**, vas a ver dos casos admitidos y uno en espera.
 
-Para agregar una nota, seleccioná **Ejemplo B** en la tabla de admitidos, abrí **Observaciones**, escribí el texto y hacé clic en **Agregar**. Podés volver a consultar la nota buscando el DNI `90000002`.
+Elegí B otra vez, ahora en la tabla de admitidos. En **Observaciones** podés agregar una nota y después buscarla con el DNI `90000002`.
 
-Si querés cargar un caso desde cero, entrá en **Nuevo paciente**. Usá un DNI ficticio de ocho cifras que no empiece con cero y completá los datos y los signos vitales. Si elegís **Pediátrico**, también tenés que indicar quién es el adulto responsable. Al guardar, el nuevo registro aparece en la lista de espera.
+Para cargar un caso propio, entrá en **Nuevo paciente**. Usá un DNI ficticio de ocho cifras que no empiece con cero. Si elegís **Pediátrico**, completá también el nombre del adulto responsable. Al guardar, el caso aparece en la lista de espera.
 
-## Por qué te propuse probar con la segunda fila
+## Por qué importa qué fila elegís
 
-En la primera versión encontré un problema justo en ese paso. Al elegir la segunda fila, el programa podía tomar los signos de B y usarlos para clasificar a A, que estaba primero en la cola.
+Al principio usé una cola que siempre sacaba al primer paciente. El formulario, en cambio, permitía elegir a cualquiera. Si seleccionaba B, el programa podía clasificar a A con los signos de B.
 
-Ahora el formulario envía únicamente el DNI seleccionado. El servicio busca los signos de esa misma ficha y espera a que se confirme el guardado antes de moverla a admitidos. Una de las pruebas automatizadas repite ese recorrido y comprueba que A siga en espera.
+Ahora el formulario envía el DNI seleccionado. El [servicio de pacientes](Servicios/ServicioPacientes.cs) busca los signos en esa misma ficha y espera la confirmación del repositorio antes de moverla a admitidos. Una [prueba de interfaz](tests/Program.cs) repite el ejemplo y comprueba que A siga en espera.
 
 ## Pruebas
 
@@ -41,11 +41,11 @@ dotnet build tests/Pruebas.csproj -c Release -warnaserror
 dotnet run --project tests/Pruebas.csproj -c Release --no-build
 ```
 
-La suite incluye 23 comprobaciones en memoria y abre los formularios en segundo plano. También dejé configurado GitHub Actions para ejecutar estas pruebas en Windows. La conexión a SQL Server queda fuera de estas pruebas.
+Las 23 pruebas usan datos en memoria. Algunas abren los formularios en segundo plano para comprobar qué pasa al hacer clic en los botones. GitHub Actions las ejecuta en Windows.
 
 ## Persistencia opcional en SQL Server
 
-Todavía queda pendiente probar este modo en una instancia real de SQL Server. Creá una base vacía llamada `NeuroHealthDemo` y ejecutá [Datos/esquema.sql](Datos/esquema.sql) dentro de ella. El esquema no migra los archivos de texto de la versión original. Usá una base separada.
+Todavía no probé la persistencia con una instancia real de SQL Server. Si querés probarla, creá una base vacía llamada `NeuroHealthDemo` y ejecutá el [script de creación de tablas](Datos/esquema.sql) en esa base. El script no importa las notas que la primera versión guardaba en archivos de texto.
 
 Si usás SQL Express en tu equipo con autenticación de Windows, podés probar esta configuración desde PowerShell.
 
@@ -55,7 +55,7 @@ dotnet run --project NeuroHealthDesktop.csproj
 Remove-Item Env:NEUROHEALTH_SQL
 ```
 
-El ejemplo acepta el certificado de desarrollo local. No incluyas contraseñas en el repositorio. El modo SQL empieza vacío. Para probarlo, registrá dos casos ficticios, evaluá el segundo, agregá una nota con dos líneas, cerrá la aplicación y volvé a abrirla con la misma configuración. Verificá que se conservaron los DNI, el nivel y la nota.
+El ejemplo acepta el certificado de desarrollo local. No incluyas contraseñas en el repositorio. El modo SQL empieza vacío. Para probarlo, registrá dos casos ficticios, evaluá el segundo, agregá una nota con dos líneas, cerrá la aplicación y repetí los comandos para abrirla con la misma configuración. Verificá que se conservaron los DNI, el nivel y la nota.
 
 ## Límites del proyecto
 
